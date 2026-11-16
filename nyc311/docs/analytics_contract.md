@@ -1,7 +1,8 @@
 # First reporting views
 
-Prepared for desktop execution; not yet validated in SQL Server or Power BI.
-Apply sql/040_analytics_views.sql, then sql/041_validate_analytics.sql.
+The initial SQL reporting views passed all five check groups on the desktop.
+Power BI is not built. New status fields require reapplying 040, running 042
+and 043, then rerunning 041. See status_rules.md.
 
 ## Power BI sources
 
@@ -9,8 +10,8 @@ Apply sql/040_analytics_views.sql, then sql/041_validate_analytics.sql.
 - analytics.vw_request_summary_sample: counts grouped by created date, agency,
   problem, and borough. These are created-date cohorts, not daily closure events.
 - analytics.vw_request_detail and analytics.vw_request_summary: corresponding
-  full-source views that exclude samples. They should be empty until real complete
-  extracts are loaded through core; an empty result now is expected.
+  full-source views that exclude samples. The first complete one-day
+  cohort is now loaded through core and contains 4172 valid requests.
 - analytics.vw_load_quality: one row per recognized raw batch, including sample
   status, raw audit counts, staged eligibility, and core processing outcomes.
   This audit view deliberately includes both labeled namespaces.
@@ -24,8 +25,8 @@ changing their sample filter to populate an otherwise empty report.
 
 Requests received counts eligible current requests by source creation date.
 Recorded closed means the source status is Closed; it does not prove resolution.
-Four missing closures are not automatically four open requests. Active-status
-mapping and time-based backlog snapshots are still future work.
+Four missing closures are not automatically four open requests. Status mapping is now prepared for desktop validation; time-based backlog
+snapshots remain future work.
 
 Closure hours derive only from eligible seconds; invalid durations remain NULL.
 Values are nominal source-local durations and are not yet UTC-normalized across
@@ -45,5 +46,6 @@ inferred from these views or the initial limited cohort.
 Given only batch 1 persisted, sample detail should contain 100 valid requests,
 95 eligible durations, 4 missing closures, and 1 negative-duration record.
 Request 70592679 retains a NULL duration in both seconds and hours. Full-source
-detail should contain zero rows. The validation script checks keys, namespace
+detail initially contained zero rows; after full batch 8 it contains 4172.
+These sample expectations still apply only to the separate sample views. The validation script checks keys, namespace
 separation, duration eligibility, summary reconciliation, and core reconciliation.

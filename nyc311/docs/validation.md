@@ -1,5 +1,22 @@
 # Foundation validation
 
+## Full cohort and analytics verified November 12 2026
+
+The user executed 040 and 041 and reported all five analytics check groups passed.
+Full extract run 20261113T055153462014Z_90092612 returned 4172 distinct Brooklyn
+requests created October 1, with source counts before and after also 4172.
+Raw load succeeded as batch 8, source NYC311. Core accepted all 4172 with zero
+rejected; all were new in the full-source namespace. Analytics reported 4172
+requests and 3849 eligible durations. Other classifications were 276 No recorded
+closure, 38 Status not closed and 9 Closure precedes creation.
+
+The user's status profile showed 3858 Closed, 204 In Progress, 86 Open and 24
+Assigned. Of 314 active-by-project-definition requests, 38 had parsed closure
+timestamps: 12 Assigned, 5 In Progress and 21 Open. This is the last-observed
+one-day cohort. The new status mapping and SQL checks 042-043 are pending desktop
+execution and have not been marked passed.
+
+
 ## Core desktop validation confirmed November 12 2026
 
 The user executed scripts 030 and 031 successfully, then 032 reported batch 1

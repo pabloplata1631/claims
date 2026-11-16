@@ -14,12 +14,16 @@ Run in SSMS on SQL Server 2019, compatibility 150:
 10. 033_test_core_history.sql tests seven transactional history scenarios and rolls back fixtures.
 11. 040_analytics_views.sql creates separate sample/full detail and summary views, plus load quality.
 12. 041_validate_analytics.sql reconciles reporting counts and checks five groups of invariants.
+13. 042_validate_status.sql checks status classification and summary reconciliation.
+14. 043_test_status_rules.sql tests ten values against the shared mapping function.
 
 The user executed initial equivalents in SSMS and verified 100 sample records.
 Existing database and tables are preserved by guards, not migrated. Rerun only
 the view script when its definition changes. All scripts explicitly target DEV.
 The user has verified core scripts 030-033, including all seven scenarios.
-Analytics scripts 040-041 still require desktop execution. Legacy claims tables
+The user verified the initial analytics 040-041 and full cohort. Reapply updated
+040 for status rules, then run 042, 043 and regression 041. New status SQL is
+not yet verified on the desktop. Legacy claims tables
 remain separate. UAT and PROD will be separate databases.
 
 The user has applied and verified the updated staging view and passed all nine

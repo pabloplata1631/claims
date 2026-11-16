@@ -29,7 +29,9 @@ staging fixture cases in SSMS. See docs/validation.md for the reported results.
 Core current/version storage, a transactional loader, and seven scenario checks
 were verified by the user through SQL scripts 030 through 033, including the safe
 repeat load and all seven controlled history scenarios. Reporting views 040-041
-are now prepared for the next desktop validation. See docs/analytics_contract.md.
+were validated in SQL Server; a full 4172-record cohort was also loaded and
+profiled. Status mapping is now prepared in 040/042/043 but still requires
+desktop execution. See docs/status_rules.md and docs/analytics_contract.md.
 
 Still planned: daily snapshots and scheduling, Power BI report, workspace promotion,
 app, and agent. Core concurrency, older-batch rejection and failure recovery still
