@@ -75,7 +75,22 @@ def load(args):
             'SELECT batch_id FROM audit.load_batch WITH (UPDLOCK, HOLDLOCK) WHERE run_id = ?',
             manifest['run_id']).fetchone()
         if prior:
-            raise ValueError(f'Run already exists as batch {prior[0]}; no duplicate load performed.')
+            if not getattr(args, 'reuse_existing', False):
+                raise ValueError(f'Run already exists as batch {prior[0]}; no duplicate load performed.')
+            existing = cursor.execute(
+                'SELECT source_name, load_status, loaded_row_count FROM audit.load_batch WHERE batch_id = ?',
+                prior[0]).fetchone()
+            expected_source = 'NYC311_DEV_SAMPLE' if sample else 'NYC311'
+            stored = dict(cursor.execute(
+                'SELECT request_id, payload_json FROM raw.request_payload WHERE batch_id = ?', prior[0]).fetchall())
+            if (existing[0] != expected_source or existing[1] != 'Succeeded'
+                    or existing[2] != len(records) or stored != dict(records)):
+                raise ValueError('Existing run does not match the validated raw records.')
+            conn.commit()
+            result = {'database': actual_db, 'batch_id': prior[0], 'source_name': expected_source,
+                      'loaded_records': len(records), 'status': 'Already loaded'}
+            print(json.dumps(result, indent=2), flush=True)
+            return result
         source = 'NYC311_DEV_SAMPLE' if sample else 'NYC311'
         batch = cursor.execute('''
             INSERT INTO audit.load_batch
@@ -95,8 +110,10 @@ def load(args):
             WHERE batch_id = ?
         ''', loaded, batch)
         conn.commit()
-        print(json.dumps({'database': actual_db, 'batch_id': batch, 'source_name': source,
-                          'loaded_records': loaded, 'status': 'Succeeded'}, indent=2))
+        result = {'database': actual_db, 'batch_id': batch, 'source_name': source,
+                  'loaded_records': loaded, 'status': 'Succeeded'}
+        print(json.dumps(result, indent=2), flush=True)
+        return result
     except Exception:
         conn.rollback()
         raise

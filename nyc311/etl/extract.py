@@ -141,7 +141,9 @@ def run(args):
         manifest = {
             "run_id": run_id, "status": "sample" if sample else "extracted",
             "dataset_id": config["dataset_id"], "endpoint": ENDPOINT,
-            "filter": where, "started_at_utc": started.isoformat(),
+            "filter": where, "cohort_start": args.start, "cohort_end": args.end,
+            "borough": args.borough or config["borough"],
+            "started_at_utc": started.isoformat(),
             "finished_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
             "source_count_before": expected, "source_count_after": expected_after,
             "extracted_distinct_requests": count, "sample_limit": args.max_records,
@@ -150,7 +152,9 @@ def run(args):
             "consistency": "Observed API extract, not transactionally frozen source history",
         }
         (output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        print(json.dumps({"output": str(output), **manifest}, indent=2))
+        result = {"output": str(output), **manifest}
+        print(json.dumps(result, indent=2), flush=True)
+        return result
     except (Exception, KeyboardInterrupt) as exc:
         (output / "_FAILED.json").write_text(json.dumps({"run_id": run_id, "error": str(exc)}), encoding="utf-8")
         raise

@@ -16,6 +16,13 @@ Run in SSMS on SQL Server 2019, compatibility 150:
 12. 041_validate_analytics.sql reconciles reporting counts and checks five groups of invariants.
 13. 042_validate_status.sql checks status classification and summary reconciliation.
 14. 043_test_status_rules.sql tests ten values against the shared mapping function.
+15. 050_snapshot_tables.sql creates immutable snapshots and pipeline stage audit tables.
+16. 051_capture_snapshot.sql creates capture logic and latest-successful-per-day reporting.
+17. 052_test_snapshots.sql tests four snapshot scenarios with rolled-back fixtures.
+18. 053_validate_daily.sql inspects run outcomes and reconciles snapshot measures.
+
+Scripts 050-053 and the daily Python runner are newly prepared; desktop execution
+has not been reported. See docs/daily_pipeline.md before attempting the first run.
 
 The user executed initial equivalents in SSMS and verified 100 sample records.
 Existing database and tables are preserved by guards, not migrated. Rerun only

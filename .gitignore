@@ -5,6 +5,7 @@
 __pycache__/
 *.pyc
 .venv/
+nyc311/data/logs/
 nyc311/data/raw/*
 !nyc311/data/raw/README.md
 nyc311/data/samples/*

@@ -1,5 +1,17 @@
 # Foundation validation
 
+## Status enhancement verified December 27 2026
+
+The user applied updated 040 successfully, then reported Passed for all three
+status check groups, all ten mapping fixtures in 043, and all five regression
+check groups in 041. Observed cohort totals remained 4172 requests, 314 active,
+3858 recorded closed, zero unknown and 38 active-with-closure conflicts.
+These are validated last-loaded cohort values, not proof of a fresh API refresh.
+
+Daily snapshot SQL, four snapshot scenarios, and the end-to-end runner are newly
+prepared. Python orchestration/recovery tests use doubles; actual SQL snapshot
+execution, a real daily run and Windows scheduling are not yet verified or active.
+
 ## Full cohort and analytics verified November 12 2026
 
 The user executed 040 and 041 and reported all five analytics check groups passed.

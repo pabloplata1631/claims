@@ -4,6 +4,11 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import contextlib
+import io
+import sys
+from types import SimpleNamespace
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('load_raw', Path(__file__).resolve().parents[1] / 'etl/load_raw.py')
 loader = importlib.util.module_from_spec(spec)
@@ -52,6 +57,53 @@ class LoadValidationTests(unittest.TestCase):
     def test_failed_marker_rejected(self):
         (self.folder / '_FAILED.json').write_text('{}')
         with self.assertRaises(ValueError): loader.validate_run(self.folder, 'NYC_Operations_Dev', True)
+
+    def fake_connection(self, payload=None):
+        test = self
+        class Connection:
+            committed = False
+            rolled_back = False
+            statements = []
+            def cursor(self): return self
+            def execute(self, sql, *params):
+                self.statements.append(sql)
+                if 'SELECT DB_NAME()' in sql: self.row = ('NYC_Operations_Dev',)
+                elif 'SELECT batch_id' in sql: self.row = (5,)
+                elif 'SELECT source_name' in sql: self.row = ('NYC311_DEV_SAMPLE', 'Succeeded', 1)
+                return self
+            def fetchone(self): return self.row
+            def fetchall(self):
+                original = (test.folder / 'records.jsonl').read_text().strip()
+                return [('123', payload if payload is not None else original)]
+            def commit(self): self.committed = True
+            def rollback(self): self.rolled_back = True
+            def close(self): pass
+        return Connection()
+
+    def run_with_connection(self, conn, reuse):
+        args = SimpleNamespace(run_dir=str(self.folder), database='NYC_Operations_Dev',
+            server='local', allow_dev_sample=True, trust_server_certificate=False, reuse_existing=reuse)
+        with patch.dict(sys.modules, {'pyodbc': SimpleNamespace(connect=lambda *a, **k: conn)}), contextlib.redirect_stdout(io.StringIO()):
+            return loader.load(args)
+
+    def test_recovery_reuses_only_matching_completed_raw_batch(self):
+        conn = self.fake_connection()
+        self.assertEqual(self.run_with_connection(conn, True)['batch_id'], 5)
+        self.assertTrue(conn.committed)
+        self.assertFalse(any('INSERT' in sql for sql in conn.statements))
+
+    def test_recovery_rejects_changed_database_payload(self):
+        conn = self.fake_connection('{"unique_key":"tampered"}')
+        with self.assertRaisesRegex(ValueError, 'does not match'):
+            self.run_with_connection(conn, True)
+        self.assertTrue(conn.rolled_back)
+        self.assertFalse(conn.committed)
+
+    def test_manual_loader_still_rejects_duplicate_run_by_default(self):
+        conn = self.fake_connection()
+        with self.assertRaisesRegex(ValueError, 'already exists'):
+            self.run_with_connection(conn, False)
+        self.assertTrue(conn.rolled_back)
 
 
 if __name__ == '__main__': unittest.main()

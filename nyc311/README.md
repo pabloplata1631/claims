@@ -33,7 +33,13 @@ were validated in SQL Server; a full 4172-record cohort was also loaded and
 profiled. Status mapping is now prepared in 040/042/043 but still requires
 desktop execution. See docs/status_rules.md and docs/analytics_contract.md.
 
-Still planned: daily snapshots and scheduling, Power BI report, workspace promotion,
+The user subsequently verified the status enhancement, ten status fixtures and
+analytics regression in SSMS on December 27. Daily snapshot storage/capture and
+the run_daily.py orchestrator are now prepared for desktop tests. See
+docs/daily_pipeline.md for the first bounded manual run and recovery semantics.
+No daily task is registered and no automated refresh is active yet.
+
+Still planned: real daily pipeline validation and scheduling, Power BI report, workspace promotion,
 app, and agent. Core concurrency, older-batch rejection and failure recovery still
 require further integration verification beyond the passing scenarios.
 Confirmed user environment: SQL Server 2019, compatibility 150, Windows
