@@ -1,5 +1,57 @@
 # Foundation validation
 
+## Daily pipeline and scheduler verification — December 27 2026
+
+Evidence below comes from the user's PowerShell output and SSMS/Task Scheduler
+screenshots on the local DEV machine. UTC timestamps fall on December 28;
+the local date and New York snapshot date are December 27.
+
+| Check | Observed result |
+| --- | --- |
+| 052 snapshot fixtures | Passed, 4 scenarios; test data rolled back |
+| Fresh October 1 cohort | Batch 11, snapshot 3; 4170 accepted, 0 rejected |
+| Core comparison against prior observations | 115 changed, 4055 unchanged, 0 new |
+| Resume the same saved extract | Already loaded / Already processed / Already captured; retained batch 11 and snapshot 3 |
+| 053 after first run | Passed, 2 check groups |
+| October 1–7 expanded cohort | Batch 12, snapshot 4; 25817 accepted, 0 rejected |
+| Expanded core comparison | 21647 new, 4170 unchanged, 0 changed |
+| 053 after expansion | Passed, 2 check groups |
+| Manually launched scheduled task | Succeeded / Completed, batch 13, snapshot 5, error_message NULL |
+
+The expanded pipeline audit ran from 2026-12-28 00:17:41.3489389 UTC to
+00:18:29.6804079 UTC: approximately 48 seconds end to end. Extraction alone
+took approximately 22 seconds. The task launched through Task Scheduler ran
+from 00:27:11.5120986 UTC to 00:28:08.0903182 UTC: approximately 57 seconds.
+These are bounded local observations, not a guarantee for larger cohorts.
+
+The source now returned 4170 October 1 requests versus 4172 in the earlier
+observation. The cause of the two absent keys is not established. Missing keys
+are not treated as deletions from core history. Snapshot counts describe
+accepted requests present in that extract; current-state counts may therefore
+differ. Repeated core output on resume describes the original batch's counts,
+not additional changes.
+
+### Configured daily refresh
+
+Windows Task Scheduler task: NYC Operations - DEV Daily Refresh.
+
+- Daily trigger: 9:00 AM Central, as configured by the user.
+- Initial scope: BROOKLYN, created October 1–7, 2026
+  (--start 2026-10-01 --end 2026-10-08).
+- Uses the repository virtual-environment Python and run_daily.py with Windows
+  authentication against NYC_Operations_Dev.
+- Run only when the user is logged on; the computer must be awake and connected.
+- Missed-start recovery enabled; overlapping task instances disabled per setup
+  instructions. No passwords or complete raw extracts are stored in Git.
+- Refreshing this fixed cohort observes subsequent changes to its requests;
+  newly created requests outside the configured dates are not yet admitted.
+
+The user launched the task manually and SQL audit confirmed success. The first
+automatic 9:00 AM trigger is still pending verification. Full failure recovery,
+concurrent manual SQL activity, midnight crossing and larger growing-cohort
+performance are not established by these results. Power BI, UAT/Prod promotion,
+app publication and the AI agent remain later milestones.
+
 ## Status enhancement verified December 27 2026
 
 The user applied updated 040 successfully, then reported Passed for all three
@@ -8,9 +60,9 @@ check groups in 041. Observed cohort totals remained 4172 requests, 314 active,
 3858 recorded closed, zero unknown and 38 active-with-closure conflicts.
 These are validated last-loaded cohort values, not proof of a fresh API refresh.
 
-Daily snapshot SQL, four snapshot scenarios, and the end-to-end runner are newly
-prepared. Python orchestration/recovery tests use doubles; actual SQL snapshot
-execution, a real daily run and Windows scheduling are not yet verified or active.
+Daily snapshot and scheduler verification followed these checks; see the newer
+record above. Python orchestration tests use doubles and are distinct from the
+user's desktop integration evidence.
 
 ## Full cohort and analytics verified November 12 2026
 
