@@ -1,0 +1,21 @@
+# Never commit actual source extracts, database backups, or imported BI caches.
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.jsonl
+*.parquet
+*.bak
+*.mdf
+*.ldf
+*.pbix
+*.pbit
+*.twb
+*.twbx
+*.hyper
+*.tde
+*.zip
+.env
+.env.*
+**/.pbi/
+**/localSettings.json
